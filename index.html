@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capivara Salta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-maskable-192.png">
+<meta name="theme-color" content="#1f9fd0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capivara Salta">
+<style>
+@font-face{font-family:"Lilita One";src:url(fonts/lilita.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito700.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;src:url(fonts/nunito800.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:light;--ink:#3a1420;--paper:#fff3d6;--sun:#ffc92e;--red:#e02f45}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:#2a1018;color:var(--ink);font:700 17px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#tela{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,button,#hud{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400}
+h1,h2,p{margin:0}
+button{font-size:20px;min-height:48px;padding:8px 22px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.06)}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible,label:focus-within{outline:4px solid #1b6fe0;outline-offset:3px}
+.vai{background:var(--sun);font-size:26px;min-height:60px}
+.painel{position:fixed;inset:0;overflow:auto;padding:20px 24px}
+.bts{display:flex;flex-wrap:wrap;gap:14px}
+#inicio{display:flex;flex-direction:column;justify-content:center;gap:20px;padding-left:max(24px,6vw)}
+#inicio h1{font-size:clamp(52px,9.4vw,124px);line-height:.88;color:var(--sun);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;text-shadow:0 .07em 0 var(--ink);max-width:6em}
+#inicio>*{max-width:min(470px,100%)}#inicio h1{max-width:none}
+#inicio .hist{background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:12px 16px}
+#inicio label{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 14px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;font-size:16px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
+.cartao{display:grid;place-items:center;background:#2a1018a8}
+.cartao>div{width:min(500px,100%);background:var(--paper);border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);padding:26px;display:grid;gap:16px}
+h2{font-size:36px;line-height:1.05;color:var(--red)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;font-size:16px}dt{font-weight:800}dd{margin:0}
+.sem img{height:34px;margin:-4px -5px;vertical-align:middle}#dsem img{height:76px;margin:0 -6px}.falta{filter:grayscale(1) brightness(.55);opacity:.4}
+#mapa{background:#17705c;padding:0 max(24px,4vw) 32px}
+#mapa header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;background:#17705c}
+#mapa h2{color:var(--sun)}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px;max-width:1240px;margin:auto}
+#mapa header{max-width:1240px;margin:auto}
+#lista button{padding:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;text-align:left;font-size:19px;line-height:1.15}
+#lista canvas{width:100%;display:block;border-bottom:3px solid var(--ink)}
+#lista b{font-weight:400;padding:10px 12px 0}
+.linha{display:flex;justify-content:space-between;align-items:center;min-height:38px;padding:4px 12px 8px;font:700 15px Nunito,system-ui,sans-serif}
+#lista button:disabled{cursor:not-allowed;background:#b9c4a8}#lista button:disabled canvas{filter:grayscale(.9) brightness(.7)}
+#hud{position:fixed;top:12px;left:14px;right:14px;display:flex;align-items:center;gap:10px;font-size:22px;pointer-events:none}
+#hud>span{display:flex;align-items:center;gap:7px;height:44px;padding:0 13px;background:var(--paper);border:3px solid var(--ink);border-radius:13px;white-space:nowrap}
+#hud img{height:25px}#hud .sem img{height:36px}#hfase{margin-left:auto}
+#hud button{pointer-events:auto;min-height:44px;font-size:18px;padding:0 14px;box-shadow:none}
+#toques{display:none}
+.toque #toques{display:block}
+#toques>*{position:fixed;bottom:max(22px,3vh);touch-action:none;user-select:none;-webkit-user-select:none;opacity:.86}
+#dir{left:16px;width:164px;height:84px;display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:24px;background:var(--paper);overflow:hidden}
+#dir i{display:grid;place-items:center}#dir i+i{border-left:3px solid var(--ink)}#dir[data-d=l] i:first-child,#dir[data-d=r] i+i{background:var(--sun)}
+#dir svg{width:34px}
+#pular{right:16px;width:92px;height:92px;border-radius:50%;padding:0;background:var(--sun)}
+#correr{right:120px;width:76px;height:76px;border-radius:50%;padding:0;font-size:17px}
+@media(orientation:portrait){#toques>*{bottom:9vh}#pular{bottom:calc(9vh + 26px)!important}#inicio{justify-content:flex-start;padding-top:5vh}}
+@media(max-width:520px){#correr{right:88px;bottom:calc(9vh - 34px)!important;width:70px;height:70px}#pular{width:86px;height:86px}#dir{width:150px}#hud{gap:6px;font-size:18px;left:8px;right:8px}#hud>span{padding:0 8px;gap:5px}#hud img{height:20px}#hud .sem img{height:30px}#hfase{display:none!important}#hud button{margin-left:auto;padding:0 10px}#mapa,.painel{padding-inline:16px}}
+@media(max-height:480px){#inicio{gap:10px}#inicio .hist{display:none}#inicio h1{font-size:54px}.cartao>div{padding:16px;gap:9px}h2{font-size:28px}#dsem img{height:38px}.dica{display:none}}
+</style>
+</head>
+<body>
+<canvas id="tela" aria-label="Cena do jogo"></canvas>
+
+<div id="hud" hidden>
+  <span><img data-i="capy" alt="Vidas"><b id="hvida">5</b></span>
+  <span><img data-i="fruit" alt="Pitangas"><b id="hfru">0</b></span>
+  <span class="sem" id="hsem"></span>
+  <span id="hfase">Fase 1</span>
+  <button id="bpausa">Pausa</button>
+</div>
+
+<div id="toques" hidden>
+  <div id="dir" role="group" aria-label="Andar"><i><svg viewBox="0 0 24 24"><path d="M17 3 5 12l12 9z" fill="#3a1420"/></svg></i><i><svg viewBox="0 0 24 24"><path d="m7 3 12 9-12 9z" fill="#3a1420"/></svg></i></div>
+  <button id="correr" tabindex="-1">Correr</button>
+  <button id="pular" tabindex="-1">Pular</button>
+</div>
+
+<section class="painel" id="inicio">
+  <h1>Capivara Salta</h1>
+  <p class="hist">O Jacaré Rei roubou as 36 sementes de ouro. Atravesse 12 fases, da mata ao castelo, e traga todas de volta. Você já tem <span id="total">0</span>.</p>
+  <div class="bts"><button class="vai" id="jogar" data-foco>Jogar</button><button id="fases">Escolher fase</button><button id="instalar" hidden>Instalar o jogo</button><button class="som">Som ligado</button></div>
+  <label><input type="checkbox" id="facil">Modo tranquilo: vidas sem fim e laranja em toda largada</label>
+</section>
+
+<section class="painel" id="mapa" hidden>
+  <header><h2>Escolha a fase</h2><button id="voltar">Voltar</button></header>
+  <div id="lista"></div>
+</section>
+
+<section class="painel cartao" id="pausa" hidden><div>
+  <h2>Pausa</h2>
+  <p><b id="pfase"></b><br><span id="pdica"></span></p>
+  <dl class="dica"><dt>Andar</dt><dd>Setas ou A e D</dd><dt>Pular</dt><dd>Espaço, Z ou seta para cima</dd><dt>Correr</dt><dd>Shift ou X. Com a pimenta, também cospe fogo</dd><dt>Descer</dt><dd>Seta para baixo, em plataformas finas</dd><dt>Laranja</dt><dd>Protege de um golpe e quebra tijolos</dd><dt>Café</dt><dd>Oito segundos sem se machucar</dd></dl>
+  <div class="bts"><button class="vai" id="seguir" data-foco>Continuar</button><button id="recomecar">Recomeçar fase</button><button id="sair">Sair para as fases</button><button class="som">Som ligado</button></div>
+</div></section>
+
+<section class="painel cartao" id="venceu" hidden><div>
+  <h2>Fase vencida</h2>
+  <p id="dfase"></p>
+  <div class="sem" id="dsem"></div>
+  <dl><dt>Tempo</dt><dd id="dtempo"></dd><dt>Pitangas</dt><dd id="dfru"></dd></dl>
+  <div class="bts"><button class="vai" id="prox" data-foco>Próxima</button><button id="repetir">Jogar de novo</button><button id="dmapa">Ver fases</button></div>
+</div></section>
+
+<section class="painel cartao" id="perdeu" hidden><div>
+  <h2>Acabaram as vidas</h2>
+  <p id="ofase"></p>
+  <div class="bts"><button class="vai" id="denovo" data-foco>Tentar de novo com 5 vidas</button><button id="omapa">Ver fases</button></div>
+</div></section>
+
+<section class="painel cartao" id="final" hidden><div>
+  <h2>O Jacaré Rei caiu</h2>
+  <p>Você atravessou as 12 fases e recuperou <b id="fsem">0</b> de 36 sementes de ouro.</p>
+  <p id="ftxt"></p>
+  <div class="bts"><button class="vai" id="fmapa" data-foco>Voltar às fases</button></div>
+</div></section>
+
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script src="art.js"></script>
+<script src="som.js"></script>
+<script src="main.js"></script>
+<script src="instalar.js"></script>
+</body>
+</html>
